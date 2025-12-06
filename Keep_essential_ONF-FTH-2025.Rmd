@@ -794,39 +794,3 @@ g2
 
 ```
 
-### Modèles pour annexe
-
-```{r}
-# 1. Filtrer les âges 7 et 20 ans
-df_mort <- data %>%
-  filter(age %in% c(7, 20)) %>%
-  mutate(
-    Etat = ifelse(survie == 1, "Mort", "Vivant")  # 1 = mort, 0 = vivant
-  )
-
-# 2. Résumé (comptage + proportion) par essence et âge
-df_resume <- df_mort %>%
-  group_by(Nom_Vernaculaire, age, Etat) %>%
-  summarise(N = n(), .groups = "drop") %>%
-  group_by(Nom_Vernaculaire, age) %>%
-  mutate(Proportion = N / sum(N))
-
-noms_renommes <- c(
-  "Espece1" = "Angélique",
-  "Espece2" = "Bagasse",
-  "Espece3" = "Yayamadou"
-)
-
-# Graphique avec couleurs plus pâles
-ggplot(df_resume, aes(x = factor(age), y = Proportion, fill = Etat)) +
-  geom_col(color = "black") +
-  geom_text(aes(label = paste0(round(Proportion*100,1), "%")),
-            position = position_stack(vjust = 0.5), size = 5) +
-  scale_fill_manual(values = c("Vivant" = "#90EE90",  # vert pâle
-                               "Mort" = "#FF7F7F")) + # rouge pâle
-  facet_wrap(~Nom_Vernaculaire, labeller = labeller(Nom_Vernaculaire = noms_renommes)) +
-  labs(title = "Mortalité des arbres par essence aux âges 7 et 20 ans",
-       x = "Âge (ans)", y = "Proportion d'arbres",
-       fill = "État") +
-  theme_minimal(base_size = 14)
-```
